@@ -42,8 +42,8 @@ typedef enum {
 } ADS1220_Channel_t;
 
 /* ADS1220 Constants ---------------------------------------------------------*/
-#define ADS1220_VREF_MV         2048      // 内部基準電圧 (mV)
-#define ADS1220_VREF_V          2.048f    // 内部基準電圧 (V)
+#define ADS1220_VREF_MV         5000      // 外部基準電圧 (mV)
+#define ADS1220_VREF_V          5.0f      // 外部基準電圧 (V)
 #define ADS1220_RESOLUTION      8388608   // 2^23 (24bit ADC)
 #define ADS1220_GAIN            1         // ゲイン設定
 
