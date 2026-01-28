@@ -109,8 +109,13 @@ void ADS1220_Init(void) {
     // レジスタ設定
     ADS1220_WriteRegister(0, 0x01); // 00h: MUX=AIN0/AIN1, Gain=1, PGA=On
     ADS1220_WriteRegister(1, 0xA4); // 01h: 600SPS, Normal, Continuous Mode
-    ADS1220_WriteRegister(2, 0x10); // 02h: Int VREF, Filter On, LSS=Open
+    ADS1220_WriteRegister(2, 0x50); // 02h: External VREF (REFP0/REFN0), Filter On
     ADS1220_WriteRegister(3, 0x00); // 03h: IDAC Off
+
+    // デバッグ: レジスタ読み返し確認
+    printf("ADS1220 Registers: R0=0x%02X R1=0x%02X R2=0x%02X R3=0x%02X\r\n",
+           ADS1220_ReadRegister(0), ADS1220_ReadRegister(1),
+           ADS1220_ReadRegister(2), ADS1220_ReadRegister(3));
 }
 
 /**

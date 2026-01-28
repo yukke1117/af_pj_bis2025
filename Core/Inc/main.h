@@ -64,14 +64,10 @@ void Error_Handler(void);
 #define RCC_OSC32_IN_GPIO_Port GPIOC
 #define RCC_OSC32_OUT_Pin GPIO_PIN_15
 #define RCC_OSC32_OUT_GPIO_Port GPIOC
-#define ADC_DRDY_Pin GPIO_PIN_15
-#define ADC_DRDY_GPIO_Port GPIOB
-#define ADC_CS_Pin GPIO_PIN_7
-#define ADC_CS_GPIO_Port GPIOC
-#define LCD_EXTCOMIN_Pin GPIO_PIN_8
-#define LCD_EXTCOMIN_GPIO_Port GPIOC
-#define LCD_CS_Pin GPIO_PIN_9
-#define LCD_CS_GPIO_Port GPIOC
+#define ADC_CS_Pin GPIO_PIN_0
+#define ADC_CS_GPIO_Port GPIOA
+#define ADC_DRDY_Pin GPIO_PIN_1
+#define ADC_DRDY_GPIO_Port GPIOA
 #define DEBUG_JTMS_SWDIO_Pin GPIO_PIN_13
 #define DEBUG_JTMS_SWDIO_GPIO_Port GPIOA
 #define DEBUG_JTCK_SWCLK_Pin GPIO_PIN_14
@@ -80,6 +76,10 @@ void Error_Handler(void);
 #define DEBUG_JTDI_GPIO_Port GPIOA
 #define LCD_DISP_Pin GPIO_PIN_10
 #define LCD_DISP_GPIO_Port GPIOC
+#define LCD_CS_Pin GPIO_PIN_11
+#define LCD_CS_GPIO_Port GPIOC
+#define LCD_EXTCOMIN_Pin GPIO_PIN_12
+#define LCD_EXTCOMIN_GPIO_Port GPIOC
 #define DEBUG_JTDO_SWO_Pin GPIO_PIN_3
 #define DEBUG_JTDO_SWO_GPIO_Port GPIOB
 

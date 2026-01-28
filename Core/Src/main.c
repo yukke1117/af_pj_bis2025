@@ -52,7 +52,7 @@ SPI_HandleTypeDef hspi1;
 SPI_HandleTypeDef hspi2;
 
 /* USER CODE BEGIN PV */
-
+static volatile uint8_t display_channel = 1;  // 1: CH1, 2: CH2
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -117,7 +117,7 @@ int main(void)
       .width = 176,
       .height = 176
   };
-  //LCD_Init(&lcd_config);
+  LCD_Init(&lcd_config);
   /* USER CODE END 2 */
 
   /* Initialize USER push-button, will be used to trigger an interrupt each time it's pressed.*/
@@ -154,8 +154,25 @@ int main(void)
     float v2 = ADS1220_ConvertToVoltage(adc2);
     float i2 = ADS1220_ConvertToCurrent(v2);
 
-    printf("CH1 V:%.6f V, I:%.3f uA | CH2 V:%.6f V, I:%.3f uA\r\n",
+    printf("%.6f, %.3f, %.6f, %.3f\r\n",
            v1, i1 * 1e6f, v2, i2 * 1e6f);
+
+
+    // LCD表示 (ラベル + 値) - USERボタンでチャンネル切替
+    char lcd_buf[12];
+    float v_disp = (display_channel == 1) ? v1 : v2;
+    float i_disp = (display_channel == 1) ? i1 : i2;
+
+    // チャンネル表示
+    snprintf(lcd_buf, sizeof(lcd_buf), "CH%d", display_channel);
+    LCD_DrawString4bitScaled(5, lcd_buf, 3);
+    // 電圧
+    snprintf(lcd_buf, sizeof(lcd_buf), "%.1fV", v_disp);
+    LCD_DrawString4bitScaled(44, lcd_buf, 3);
+    // 電流
+    LCD_DrawString4bitScaled(93, "Current", 3);
+    snprintf(lcd_buf, sizeof(lcd_buf), "%.1fuA", i_disp * 1e6f);
+    LCD_DrawString4bitScaled(132, lcd_buf, 3);
 
     HAL_Delay(100);
     /* USER CODE END WHILE */
@@ -477,7 +494,17 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOC, ADC_CS_Pin|LCD_EXTCOMIN_Pin|LCD_CS_Pin|LCD_DISP_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(ADC_CS_GPIO_Port, ADC_CS_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOC, LCD_DISP_Pin|LCD_CS_Pin|LCD_EXTCOMIN_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin : ADC_CS_Pin */
+  GPIO_InitStruct.Pin = ADC_CS_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(ADC_CS_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : ADC_DRDY_Pin */
   GPIO_InitStruct.Pin = ADC_DRDY_Pin;
@@ -485,8 +512,8 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(ADC_DRDY_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : ADC_CS_Pin LCD_EXTCOMIN_Pin LCD_CS_Pin LCD_DISP_Pin */
-  GPIO_InitStruct.Pin = ADC_CS_Pin|LCD_EXTCOMIN_Pin|LCD_CS_Pin|LCD_DISP_Pin;
+  /*Configure GPIO pins : LCD_DISP_Pin LCD_CS_Pin LCD_EXTCOMIN_Pin */
+  GPIO_InitStruct.Pin = LCD_DISP_Pin|LCD_CS_Pin|LCD_EXTCOMIN_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -498,7 +525,13 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void BSP_PB_Callback(Button_TypeDef Button)
+{
+    if (Button == BUTTON_USER) {
+        // チャンネル切り替え (1 -> 2 -> 1 -> ...)
+        display_channel = (display_channel == 1) ? 2 : 1;
+    }
+}
 /* USER CODE END 4 */
 
 /**
